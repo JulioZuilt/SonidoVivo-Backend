@@ -3,6 +3,7 @@ package com.sonidovivo.sonidovivo_api.controller;
 import com.sonidovivo.sonidovivo_api.model.Categoria;
 import com.sonidovivo.sonidovivo_api.service.CategoriaService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,6 +67,7 @@ public class CategoriaController {
     }
 
     @Operation(summary = "Registra una nueva categoría", description = "Permite crear una nueva categoría en el sistema")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<Categoria> agregarCategoria(@Valid @RequestBody Categoria categoria){
         Categoria nuevaCategoria = service.saveCategoria(categoria);
@@ -76,6 +78,7 @@ public class CategoriaController {
     }
 
     @Operation(summary = "Actualiza una categoría existente", description = "Modifica la información de una categoría previamente registrada")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/{id}")
     public ResponseEntity<Categoria> editarCategoria(@Valid @RequestBody Categoria categoria, @PathVariable Long id){
         Optional<Categoria> existe = service.getCategoria(id);
@@ -90,6 +93,7 @@ public class CategoriaController {
     }
 
     @Operation(summary = "Elimina una categoría", description = "Elimina una categoría del sistema utilizando su identificador")
+    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarCategoria(@PathVariable Long id){
         try {

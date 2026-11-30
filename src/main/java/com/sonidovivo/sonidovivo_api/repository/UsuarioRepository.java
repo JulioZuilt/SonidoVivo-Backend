@@ -10,6 +10,8 @@ public interface UsuarioRepository
 
     Optional<Usuario> findByCorreo(String correo);
 
+    Optional<Usuario> findByCorreoIgnoreCase(String correo);
+
     Boolean existsByRun(String run);
 
     Boolean existsByCorreo(String correo);

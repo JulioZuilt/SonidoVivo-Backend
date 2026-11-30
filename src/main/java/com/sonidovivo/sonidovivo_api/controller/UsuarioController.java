@@ -3,6 +3,7 @@ package com.sonidovivo.sonidovivo_api.controller;
 import com.sonidovivo.sonidovivo_api.model.Usuario;
 import com.sonidovivo.sonidovivo_api.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("api/v1/usuarios")
 @Tag(name = "Usuarios", description = "Operaciones relacionadas con la gestión de usuarios")
+@SecurityRequirement(name = "bearerAuth")
 public class UsuarioController {
 
     @Autowired

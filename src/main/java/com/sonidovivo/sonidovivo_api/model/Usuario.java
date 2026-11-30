@@ -1,6 +1,7 @@
 package com.sonidovivo.sonidovivo_api.model;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Past;
@@ -23,7 +24,6 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "El RUN es obligatorio")
     private String run;
 
     @NotBlank(message = "El nombre es obligatorio")
@@ -52,11 +52,13 @@ public class Usuario {
     private LocalDate fechaNacimiento;
 
     @Column(name = "password_hash")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String passwordHash;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String salt;
 
-    private String rol = "CLIENTE";
+    private String rol = "USER";
 
     private Boolean activo;
 
@@ -69,7 +71,7 @@ public class Usuario {
             this.fechaRegistro = LocalDate.now();
         }
         if (this.rol == null){
-            this.rol = "CLIENTE";
+            this.rol = "USER";
         }
         if (this.activo == null){
             this.activo = true;

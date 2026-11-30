@@ -24,12 +24,13 @@ public class JwtService {
     }
 
     //primero tomamos el correo del usuario y le ponemos fecha actual y de expiracion y lo sellamos con getSignKey
-    public String generarToken(String correo) {
+    public String generarToken(String correo, String rol) {
         Date ahora = new Date();
         Date expiracion = new Date(ahora.getTime() + expiration);
 
         return Jwts.builder()
                 .subject(correo)
+                .claim("rol", rol)
                 .issuedAt(ahora)
                 .expiration(expiracion)
                 .signWith(getSignKey())
@@ -39,6 +40,10 @@ public class JwtService {
     //abre el token validando su firma y lee el subject, que seria el correo del dueño del token
     public String extraerCorreo(String token) {
         return extraerClaims(token).getSubject();
+    }
+
+    public String extraerRol(String token) {
+        return extraerClaims(token).get("rol", String.class);
     }
 
     //aqui revisamos dos cosas dentro de un try-catch, que la firma sea autentica y que la fecha de expiracion no haya pasado

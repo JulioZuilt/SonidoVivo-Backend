@@ -3,8 +3,12 @@ package com.sonidovivo.sonidovivo_api.controller;
 import com.sonidovivo.sonidovivo_api.model.Producto;
 import com.sonidovivo.sonidovivo_api.service.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -12,8 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -35,6 +42,21 @@ public class ProductoController {
             return ResponseEntity.noContent().build(); // 204
         else
             return ResponseEntity.ok(productos); // 200
+    }
+
+    @Operation(summary = "Realiza una compra", description = "Valida y descuenta del stock los productos comprados")
+    @SecurityRequirement(name = "bearerAuth")
+    @PostMapping("/compra")
+    public ResponseEntity<Void> comprar(@Valid @RequestBody CompraRequest request) {
+        Map<Long, Long> cantidades = request.items().stream()
+                .collect(Collectors.toMap(
+                        ItemCompra::productoId,
+                        item -> item.cantidad().longValue(),
+                        Long::sum,
+                        HashMap::new
+                ));
+        service.descontarStock(cantidades);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Obtiene un producto por su identificador", description = "Retorna la información de un producto específico según su ID")
@@ -85,6 +107,7 @@ public class ProductoController {
     }
 
     @Operation(summary = "Registra un nuevo producto", description = "Permite crear un nuevo producto en el sistema")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<Producto> agregarProducto(@Valid @RequestBody Producto producto){
         Producto nuevoProducto = service.saveProducto(producto);
@@ -95,6 +118,7 @@ public class ProductoController {
     }
 
     @Operation(summary = "Actualiza un producto existente", description = "Modifica la información de un producto previamente registrado")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/{id}")
     public ResponseEntity<Producto> editarProducto(@Valid @RequestBody Producto producto, @PathVariable Long id){
         Optional<Producto> existe = service.getProducto(id);
@@ -109,6 +133,7 @@ public class ProductoController {
     }
 
     @Operation(summary = "Elimina un producto", description = "Elimina un producto del sistema utilizando su identificador")
+    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarProducto(@PathVariable Long id){
         try {
@@ -118,4 +143,11 @@ public class ProductoController {
             return ResponseEntity.notFound().build(); // 404
         }
     }
+
+    public record CompraRequest(@NotEmpty List<@Valid ItemCompra> items) {}
+
+    public record ItemCompra(
+            @NotNull @Positive Long productoId,
+            @NotNull @Positive Integer cantidad
+    ) {}
 }

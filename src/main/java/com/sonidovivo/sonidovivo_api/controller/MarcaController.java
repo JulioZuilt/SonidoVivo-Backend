@@ -3,6 +3,7 @@ package com.sonidovivo.sonidovivo_api.controller;
 import com.sonidovivo.sonidovivo_api.model.Marca;
 import com.sonidovivo.sonidovivo_api.service.MarcaService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,6 +67,7 @@ public class MarcaController {
     }
 
     @Operation(summary = "Registra una nueva marca", description = "Permite crear una nueva marca en el sistema")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<Marca> agregarMarca(@Valid @RequestBody Marca marca){
         Marca nuevaMarca = service.saveMarca(marca);
@@ -76,6 +78,7 @@ public class MarcaController {
     }
 
     @Operation(summary = "Actualiza una marca existente", description = "Modifica la información de una marca previamente registrada")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/{id}")
     public ResponseEntity<Marca> editarMarca(@Valid @RequestBody Marca marca, @PathVariable Long id){
         Optional<Marca> existe = service.getMarca(id);
@@ -90,6 +93,7 @@ public class MarcaController {
     }
 
     @Operation(summary = "Elimina una marca", description = "Elimina una marca del sistema utilizando su identificador")
+    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarMarca(@PathVariable Long id){
         try {
