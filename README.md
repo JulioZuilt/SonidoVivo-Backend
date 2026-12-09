@@ -27,15 +27,9 @@ Swagger queda disponible en `http://localhost:8080/swagger-ui.html`.
 
 ## Usuarios y roles
 
-El registro en `POST /api/auth/register` crea siempre cuentas `USER`. Para asignar el rol `ADMIN` a una cuenta registrada, ejecuta en MySQL:
+Al iniciar, la aplicación crea el administrador `admin@sonidovivo.cl` con contraseña `admin@123` si ese correo aún no existe en la base de datos. La contraseña se guarda con BCrypt. Las credenciales se pueden configurar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`; cambia la contraseña predeterminada antes de desplegar en producción. Si el usuario ya existe, el inicializador no modifica su cuenta ni su contraseña.
 
-```sql
-UPDATE usuario
-SET rol = 'ADMIN'
-WHERE correo = 'correo-del-administrador@example.com';
-```
-
-Después, cierra sesión y vuelve a iniciar sesión para que el nuevo JWT contenga el rol actualizado. No se crea una contraseña administrativa predeterminada.
+El registro en `POST /api/auth/register` crea siempre cuentas `USER`. La cuenta inicial se crea en la base de datos configurada, por lo que distintas instancias que usan esa misma base comparten el mismo administrador. Para iniciar en otra computadora con la misma cuenta, configura la conexión a esa base mediante `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`.
 
 Las lecturas del catálogo son públicas. La creación, actualización y eliminación de productos, categorías y marcas, así como la administración de usuarios, requieren un JWT de un `ADMIN`. `GET /api/auth/me` requiere cualquier sesión válida.
 
@@ -47,4 +41,3 @@ Las lecturas del catálogo son públicas. La creación, actualización y elimina
 - CRUD de categorías: `/api/v1/categorias`
 - CRUD de marcas: `/api/v1/marcas`
 - Swagger/OpenAPI: `/swagger-ui.html`
-

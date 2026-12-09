@@ -2,11 +2,13 @@ package com.sonidovivo.sonidovivo_api;
 
 import com.sonidovivo.sonidovivo_api.model.Producto;
 import com.sonidovivo.sonidovivo_api.repository.ProductoRepository;
+import com.sonidovivo.sonidovivo_api.repository.UsuarioRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,11 +19,26 @@ class SonidovivoApiApplicationTests {
 	@Autowired
 	private ProductoRepository productoRepository;
 
+	@Autowired
+	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void creaAdministradorPredeterminadoAlIniciar() {
+		var admin = usuarioRepository.findByCorreoIgnoreCase("admin@sonidovivo.cl").orElseThrow();
+
+		assertThat(admin.getRol()).isEqualTo("ADMIN");
+		assertThat(admin.getActivo()).isTrue();
+		assertThat(passwordEncoder.matches("admin@123", admin.getPasswordHash())).isTrue();
 	}
 
 	@Test
