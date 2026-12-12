@@ -50,7 +50,7 @@ public class SecurityConfig {
                                 "/api/v1/marcas/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/productos/compra").authenticated()
-                        .requestMatchers("/api/v1/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/usuarios", "/api/v1/usuarios/**").hasRole("ADMIN")
                         .requestMatchers(
                                 "/api/v1/productos/**",
                                 "/api/v1/categorias/**",

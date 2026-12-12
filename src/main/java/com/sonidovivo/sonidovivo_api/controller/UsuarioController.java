@@ -11,6 +11,7 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,9 @@ public class UsuarioController {
 
     @Autowired
     private UsuarioService service;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Operation(summary = "Obtiene todos los usuarios", description = "Retorna la lista completa de usuarios registrados en el sistema")
     @GetMapping
@@ -70,6 +74,7 @@ public class UsuarioController {
     @Operation(summary = "Registra un nuevo usuario", description = "Permite crear un nuevo usuario en el sistema")
     @PostMapping
     public ResponseEntity<Usuario> agregarUsuario(@Valid @RequestBody Usuario usuario){
+        usuario.setPasswordHash(passwordEncoder.encode(usuario.getPasswordHash()));
         Usuario nuevoUsuario = service.saveUsuario(usuario);
 
         return ResponseEntity
@@ -86,6 +91,11 @@ public class UsuarioController {
             return ResponseEntity.notFound().build(); // 404
 
         usuario.setId(id);
+        if (usuario.getPasswordHash() == null || usuario.getPasswordHash().isBlank()) {
+            usuario.setPasswordHash(existe.get().getPasswordHash());
+        } else {
+            usuario.setPasswordHash(passwordEncoder.encode(usuario.getPasswordHash()));
+        }
 
         Usuario actualizado = service.saveUsuario(usuario);
         return ResponseEntity.ok(actualizado); // 200
